@@ -1,10 +1,20 @@
 
 import requests
+import pytest
 
 BASE_URL = "https://qa-scooter.praktikum-services.ru"
 
 
-def create_order(color=None):
+@pytest.mark.parametrize(
+    "color",
+    [
+        ["BLACK"],
+        ["GREY"],
+        ["BLACK", "GREY"],
+        None
+    ]
+)
+def test_create_order(color):
     payload = {
         "firstName": "Ivan",
         "lastName": "Ivanov",
@@ -19,35 +29,10 @@ def create_order(color=None):
     if color is not None:
         payload["color"] = color
 
-    return requests.post(
+    response = requests.post(
         f"{BASE_URL}/api/v1/orders",
         json=payload
     )
-
-
-def test_create_order_black():
-    response = create_order(["BLACK"])
-
-    assert response.status_code == 201
-    assert "track" in response.json()
-
-
-def test_create_order_grey():
-    response = create_order(["GREY"])
-
-    assert response.status_code == 201
-    assert "track" in response.json()
-
-
-def test_create_order_black_and_grey():
-    response = create_order(["BLACK", "GREY"])
-
-    assert response.status_code == 201
-    assert "track" in response.json()
-
-
-def test_create_order_without_color():
-    response = create_order()
 
     assert response.status_code == 201
     assert "track" in response.json()

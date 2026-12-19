@@ -61,5 +61,36 @@ def test_create_courier_without_first_name():
         json=payload
     )
 
+    # API допускает создание курьера без firstName
     assert response.status_code == 201
     assert response.json() == {"ok": True}
+
+
+def test_create_courier_without_login():
+    payload = {
+        "password": "123456",
+        "firstName": "Ivan"
+    }
+
+    response = requests.post(
+        f"{BASE_URL}/api/v1/courier",
+        json=payload
+    )
+
+    assert response.status_code == 400
+    assert "message" in response.json()
+
+
+def test_create_courier_without_password():
+    payload = {
+        "login": generate_login(),
+        "firstName": "Ivan"
+    }
+
+    response = requests.post(
+        f"{BASE_URL}/api/v1/courier",
+        json=payload
+    )
+
+    assert response.status_code == 400
+    assert "message" in response.json()
