@@ -54,6 +54,18 @@ def test_courier_login_wrong_password():
     assert "message" in response.json()
 
 
+def test_courier_login_without_login():
+    response = requests.post(
+        f"{BASE_URL}/api/v1/courier/login",
+        json={
+            "password": "123456"
+        }
+    )
+
+    assert response.status_code == 400
+    assert "message" in response.json()
+
+
 def test_courier_login_without_password():
     login = create_test_courier()
 
@@ -72,7 +84,7 @@ def test_courier_login_nonexistent_user():
     response = requests.post(
         f"{BASE_URL}/api/v1/courier/login",
         json={
-            "login": "nonexistent_user_927",
+            "login": f"nonexistent_{uuid.uuid4().hex[:8]}",
             "password": "123456"
         }
     )
