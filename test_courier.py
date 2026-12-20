@@ -1,96 +1,79 @@
-
 import requests
-import uuid
 
-BASE_URL = "https://qa-scooter.praktikum-services.ru"
-
-
-def generate_login():
-    return f"test_courier_{uuid.uuid4().hex[:8]}"
+from helpers import generate_login
+from urls import CREATE_COURIER_URL
 
 
-def test_create_courier_success():
-    payload = {
-        "login": generate_login(),
-        "password": "123456",
-        "firstName": "Ivan"
-    }
+class TestCourier:
 
-    response = requests.post(
-        f"{BASE_URL}/api/v1/courier",
-        json=payload
-    )
+    def test_create_courier_success(self, courier):
+        payload = {
+            "login": generate_login(),
+            "password": "123456",
+            "firstName": "Ivan"
+        }
 
-    assert response.status_code == 201
-    assert response.json() == {"ok": True}
+        response = courier(payload)
 
+        assert response.status_code == 201
+        assert response.json() == {"ok": True}
 
-def test_create_courier_duplicate_login():
-    login = generate_login()
+    def test_create_courier_duplicate_login(self, courier):
+        payload = {
+            "login": generate_login(),
+            "password": "123456",
+            "firstName": "Ivan"
+        }
 
-    payload = {
-        "login": login,
-        "password": "123456",
-        "firstName": "Ivan"
-    }
+        first_response = courier(payload)
+        assert first_response.status_code == 201
 
-    first_response = requests.post(
-        f"{BASE_URL}/api/v1/courier",
-        json=payload
-    )
+        second_response = courier(payload)
 
-    assert first_response.status_code == 201
+        assert second_response.status_code == 409
+        assert second_response.json()["message"] == (
+            "Этот логин уже используется. Попробуйте другой."
+        )
 
-    second_response = requests.post(
-        f"{BASE_URL}/api/v1/courier",
-        json=payload
-    )
+    def test_create_courier_without_first_name(self, courier):
+        payload = {
+            "login": generate_login(),
+            "password": "123456"
+        }
 
-    assert second_response.status_code == 409
-    assert "message" in second_response.json()
+        response = courier(payload)
 
+        assert response.status_code == 201
+        assert response.json() == {"ok": True}
 
-def test_create_courier_without_first_name():
-    payload = {
-        "login": generate_login(),
-        "password": "123456"
-    }
+    def test_create_courier_without_login(self):
+        payload = {
+            "password": "123456",
+            "firstName": "Ivan"
+        }
 
-    response = requests.post(
-        f"{BASE_URL}/api/v1/courier",
-        json=payload
-    )
+        response = requests.post(
+            CREATE_COURIER_URL,
+            json=payload
+        )
 
-    # API допускает создание курьера без firstName
-    assert response.status_code == 201
-    assert response.json() == {"ok": True}
+        assert response.status_code == 400
+        assert response.json()["message"] == (
+            "Недостаточно данных для создания учетной записи"
+        )
 
+    def test_create_courier_without_password(self):
+        payload = {
+            "login": generate_login(),
+            "firstName": "Ivan"
+        }
 
-def test_create_courier_without_login():
-    payload = {
-        "password": "123456",
-        "firstName": "Ivan"
-    }
+        response = requests.post(
+            CREATE_COURIER_URL,
+            json=payload
+        )
 
-    response = requests.post(
-        f"{BASE_URL}/api/v1/courier",
-        json=payload
-    )
-
-    assert response.status_code == 400
-    assert "message" in response.json()
-
-
-def test_create_courier_without_password():
-    payload = {
-        "login": generate_login(),
-        "firstName": "Ivan"
-    }
-
-    response = requests.post(
-        f"{BASE_URL}/api/v1/courier",
-        json=payload
-    )
-
-    assert response.status_code == 400
-    assert "message" in response.json()
+        assert response.status_code == 400
+        assert response.json()["message"] == (
+            "Недостаточно данных для создания учетной записи"
+        )

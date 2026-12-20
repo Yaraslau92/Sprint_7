@@ -1,20 +1,19 @@
-
 import requests
 import pytest
 
-BASE_URL = "https://qa-scooter.praktikum-services.ru"
+from urls import ORDERS_URL
 
 
 @pytest.mark.parametrize(
-    "color",
+    "order_data",
     [
-        ["BLACK"],
-        ["GREY"],
-        ["BLACK", "GREY"],
-        None
+        {"color": ["BLACK"]},
+        {"color": ["GREY"]},
+        {"color": ["BLACK", "GREY"]},
+        {}
     ]
 )
-def test_create_order(color):
+def test_create_order(order_data):
     payload = {
         "firstName": "Ivan",
         "lastName": "Ivanov",
@@ -23,14 +22,12 @@ def test_create_order(color):
         "phone": "+7 800 555 35 35",
         "rentTime": 5,
         "deliveryDate": "2026-12-20",
-        "comment": "Тестовый заказ"
+        "comment": "Тестовый заказ",
+        **order_data
     }
 
-    if color is not None:
-        payload["color"] = color
-
     response = requests.post(
-        f"{BASE_URL}/api/v1/orders",
+        ORDERS_URL,
         json=payload
     )
 
